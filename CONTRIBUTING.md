@@ -51,7 +51,16 @@ lxc exec smg-it --cwd /root/smg-operator -- env \
 lxc delete --force smg-it   # when done
 ```
 
-Environment variables: `CHARM_PATH` (packed charm), `SMG_IMAGE` (OCI image override), `KEEP_MODELS=1` (keep models for debugging). [`.kb/testing.md`](.kb/testing.md) has the details.
+Environment variables: `CHARM_PATH` (packed charm), `SMG_IMAGE` (OCI image override), `KEEP_MODELS=1` (keep models for debugging).
+
+To route to model servers running on the host, give their addresses on the LXD bridge. Without them, the tests deploy two stand-in workers:
+
+```bash
+lxc exec smg-it --cwd /root/smg-operator -- env \
+  JUJU_CONTROLLER=concierge-microk8s \
+  SMG_TEST_WORKER_URLS="http://$(lxc network get lxdbr0 ipv4.address | cut -d/ -f1):<port> http://$(lxc network get lxdbr0 ipv4.address | cut -d/ -f1):<port>" \
+  uv run --group integration pytest tests/integration -v -x
+``` [`.kb/testing.md`](.kb/testing.md) has the details.
 
 ## Publishing
 

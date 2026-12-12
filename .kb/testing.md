@@ -37,9 +37,16 @@ uv run --group lint ruff check src tests scripts
 
 `tests/integration/` uses Jubilant against a real Kubernetes model.
 
+- `test_router.py`: chat completions, streaming, model listing, the API key and worker changes, through two stand-in workers.
+- `test_routing.py`: SC-002 to SC-004. Conversations without a session header, and conversations that share a long system prompt, checked against the worker each stand-in reports in its response.
+- `test_cos.py`: the `metrics-endpoint`, `grafana-dashboard` and `logging` relations against COS Lite charms in the same model, and the worker-unhealthy alert (SC-010, SC-011).
 - `test_published.py`: deploys a Charmhub release instead of a packed charm. Skipped unless `CHARM_CHANNEL` is set. `EXPECTED_CHARM_REVISION` pins the revision.
 
-Environment variables: `JUJU_CONTROLLER` (required), `CHARM_PATH`, `SMG_IMAGE`, `KEEP_MODELS=1`.
+Environment variables: `JUJU_CONTROLLER` (required), `CHARM_PATH`, `SMG_IMAGE`, `KEEP_MODELS=1`, and `SMG_TEST_WORKER_URLS` with the space-separated addresses of real model servers to use in `test_router.py` instead of the stand-ins.
+
+## Stand-in workers
+
+The stand-in worker is a small OpenAI-compatible server deployed as its own application in the test model, twice. It answers `/v1/models` and streaming and non-streaming chat completions, and names itself in every response, so tests can tell which worker the router picked. Routing tests never depend on a real model's output.
 
 ## Local controller
 
